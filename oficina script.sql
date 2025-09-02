@@ -1,0 +1,115 @@
+SHOW TABLES FROM mydb;
+-- Configurações iniciais
+SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
+SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
+SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
+
+-- Criação do schema
+CREATE SCHEMA IF NOT EXISTS `mydb` DEFAULT CHARACTER SET utf8;
+USE `mydb`;
+
+-- Tabela Clientes
+CREATE TABLE IF NOT EXISTS Clientes (
+  idCliente INT NOT NULL,
+  nome VARCHAR(45) NOT NULL,
+  endereco VARCHAR(45) NOT NULL,
+  telefone VARCHAR(45) NOT NULL,
+  PRIMARY KEY (idCliente)
+) ENGINE = InnoDB;
+
+-- Tabela Veiculo
+CREATE TABLE IF NOT EXISTS Veiculo (
+  idVeiculo INT NOT NULL AUTO_INCREMENT,
+  modelo VARCHAR(45) NOT NULL,
+  placa VARCHAR(45) NOT NULL,
+  ano VARCHAR(45) NOT NULL,
+  idCliente INT NOT NULL,
+  PRIMARY KEY (idVeiculo),
+  FOREIGN KEY (idCliente) REFERENCES Clientes(idCliente)
+    ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE = InnoDB;
+
+-- Tabela Mecanicos
+CREATE TABLE IF NOT EXISTS Mecanicos (
+  idMecanico INT NOT NULL AUTO_INCREMENT,
+  nome VARCHAR(45) NOT NULL,
+  especializacao VARCHAR(45) NOT NULL,
+  endereco VARCHAR(45) NOT NULL,
+  codigo VARCHAR(45),
+  PRIMARY KEY (idMecanico)
+) ENGINE = InnoDB;
+
+-- Tabela Equipe
+CREATE TABLE IF NOT EXISTS Equipe (
+  idEquipe INT NOT NULL AUTO_INCREMENT,
+  nome VARCHAR(45) NOT NULL,
+  idMecanico INT NOT NULL,
+  PRIMARY KEY (idEquipe),
+  FOREIGN KEY (idMecanico) REFERENCES Mecanicos(idMecanico)
+    ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE = InnoDB;
+
+-- Tabela Servicos
+CREATE TABLE IF NOT EXISTS Servicos (
+  idServico INT NOT NULL,
+  valor VARCHAR(45) NOT NULL,
+  descricao VARCHAR(45) NOT NULL,
+  PRIMARY KEY (idServico)
+) ENGINE = InnoDB;
+
+-- Tabela Peca
+CREATE TABLE IF NOT EXISTS Peca (
+  idPeca INT NOT NULL,
+  descricao VARCHAR(45) NOT NULL,
+  valor VARCHAR(45) NOT NULL,
+  PRIMARY KEY (idPeca)
+) ENGINE = InnoDB;
+
+-- Tabela Ordem_servico
+CREATE TABLE IF NOT EXISTS Ordem_servico (
+  idOrdem_servico INT NOT NULL AUTO_INCREMENT,
+  data_conclusao VARCHAR(45) NOT NULL,
+  valor DECIMAL(10) NOT NULL,
+  data_emissao VARCHAR(45) NOT NULL,
+  idEquipe INT NOT NULL,
+  status VARCHAR(45) NOT NULL,
+  idVeiculo INT NOT NULL,
+  PRIMARY KEY (idOrdem_servico),
+  FOREIGN KEY (idEquipe) REFERENCES Equipe(idEquipe)
+    ON DELETE NO ACTION ON UPDATE NO ACTION,
+  FOREIGN KEY (idVeiculo) REFERENCES Veiculo(idVeiculo)
+    ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE = InnoDB;
+
+-- Tabela Os_Servicos
+CREATE TABLE IF NOT EXISTS Os_Servicos (
+  idOrdem_servico INT NOT NULL,
+  idServico INT NOT NULL,
+  quantidade VARCHAR(45) NOT NULL,
+  valor_unitario VARCHAR(45) NOT NULL,
+  subtotal VARCHAR(45) NOT NULL,
+  PRIMARY KEY (idOrdem_servico, idServico),
+  FOREIGN KEY (idOrdem_servico) REFERENCES Ordem_servico(idOrdem_servico)
+    ON DELETE NO ACTION ON UPDATE NO ACTION,
+  FOREIGN KEY (idServico) REFERENCES Servicos(idServico)
+    ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE = InnoDB;
+
+-- Tabela Os_Peca
+CREATE TABLE IF NOT EXISTS Os_Peca (
+  idOrdem_servico INT NOT NULL,
+  idPeca INT NOT NULL,
+  quantidade VARCHAR(45) NOT NULL,
+  valor_unitario VARCHAR(45) NOT NULL,
+  subtotal VARCHAR(45) NOT NULL,
+  PRIMARY KEY (idOrdem_servico, idPeca),
+  FOREIGN KEY (idOrdem_servico) REFERENCES Ordem_servico(idOrdem_servico)
+    ON DELETE NO ACTION ON UPDATE NO ACTION,
+  FOREIGN KEY (idPeca) REFERENCES Peca(idPeca)
+    ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE = InnoDB;
+
+-- Restaurar configurações
+SET SQL_MODE=@OLD_SQL_MODE;
+SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
+SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
